@@ -14,6 +14,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/SpeakerHelper"
 cp Resources/config.toml "$APP/Contents/Resources/config.toml"
+cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
 # Liquid Glass icon (Icon Composer .icon) -> Assets.car + AppIcon.icns fallback for older macOS
 xcrun actool Resources/AppIcon.icon --compile "$APP/Contents/Resources" --app-icon AppIcon \
   --platform macosx --minimum-deployment-target 14.0 \

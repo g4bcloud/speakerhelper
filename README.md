@@ -4,6 +4,16 @@ ZoomIt-style draw-on-screen for presenters, as a native macOS menu bar app
 (AppKit + SwiftUI, no dependencies). Same keys, same `config.toml` and same
 Settings as the Electron version, at about 1 MB on disk and ~55 MB in memory.
 
+## Xcode project
+Open `SpeakerHelper.xcodeproj` and select the `SpeakerHelper` scheme. The app target
+uses bundle ID `com.speakerhelper.app`; `SpeakerHelperCore` and the unit tests are
+separate targets. Set your development team in **Signing & Capabilities** before
+archiving. The app target includes `SpeakerHelper/SpeakerHelper.entitlements` with
+App Sandbox and user-selected read/write file access for exports.
+
+## License
+MIT License. Copyright (c) 2026 thegoodoldgab. See [LICENSE](LICENSE).
+
 ## Website
 The GitHub Pages landing page is in `docs/index.html`; it is self-contained and has no
 external assets. Preview it locally with:
