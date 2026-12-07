@@ -89,6 +89,11 @@
       text-decoration: none;
     }
     .github-link:hover { background: white; border-color: rgba(25, 22, 26, .22); }
+    .lang-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .65); }
+    .lang-switch button { min-width: 38px; padding: 5px 9px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 750; letter-spacing: .04em; cursor: pointer; }
+    .lang-switch button:hover { color: var(--ink); }
+    .lang-switch button[aria-pressed="true"] { background: var(--ink); color: white; }
+    .lang-switch button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
     .hero {
       position: relative;
@@ -374,6 +379,11 @@
         <a href="#shortcuts">Shortcuts</a>
         <a href="#install">Install</a>
       </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang-choice="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang-choice="fr" aria-pressed="false">FR</button>
+        <button type="button" data-lang-choice="it" aria-pressed="false">IT</button>
+      </div>
       <a class="github-link" href="https://github.com/g4bcloud/speakerhelper" aria-label="View SpeakerHelper on GitHub">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.87c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         <span>GitHub</span>
@@ -625,7 +635,190 @@
   </footer>
 
   <script>
+    const TRANSLATIONS = {
+      "Features": { "fr": "Fonctions", "it": "Funzioni" },
+      "Shortcuts": { "fr": "Raccourcis", "it": "Scorciatoie" },
+      "Install": { "fr": "Installation", "it": "Installazione" },
+      "Language": { "fr": "Langue", "it": "Lingua" },
+      "Main navigation": { "fr": "Navigation principale", "it": "Navigazione principale" },
+      "SpeakerHelper home": { "fr": "Accueil de SpeakerHelper", "it": "Home di SpeakerHelper" },
+      "View SpeakerHelper on GitHub": { "fr": "Voir SpeakerHelper sur GitHub", "it": "Vedi SpeakerHelper su GitHub" },
+      "Skip to content": { "fr": "Aller au contenu", "it": "Vai al contenuto" },
+      "Native macOS annotation": { "fr": "Annotation native pour macOS", "it": "Annotazione nativa per macOS" },
+      "Your screen is the": { "fr": "Votre écran est la", "it": "Il tuo schermo è la" },
+      "canvas.": { "fr": "toile.", "it": "tela." },
+      "Draw, point, number, and explain over anything. SpeakerHelper lives in your menu bar, appears when the idea strikes, and gets out of the way.": { "fr": "Dessinez, pointez, numérotez et expliquez tout. SpeakerHelper vit dans la barre des menus, apparaît quand l'idée surgit et s'efface ensuite.", "it": "Disegna, indica, numera e spiega qualsiasi cosa. SpeakerHelper vive nella barra dei menu, compare quando nasce un'idea e poi si mette da parte." },
+      "Build for macOS": { "fr": "Compiler pour macOS", "it": "Compila per macOS" },
+      "Explore the source": { "fr": "Explorer le code source", "it": "Esplora il codice sorgente" },
+      "Free & open source": { "fr": "Libre et open source", "it": "Libero e open source" },
+      "Drawing": { "fr": "Dessin", "it": "Disegno" },
+      "THE BIG IDEA": { "fr": "L'IDÉE CLÉ", "it": "L'IDEA CHIAVE" },
+      "Ideas land better when you can see them.": { "fr": "Les idées passent mieux quand on peut les voir.", "it": "Le idee arrivano meglio quando si possono vedere." },
+      "A clear visual can turn a good explanation into one everyone remembers.": { "fr": "Un visuel clair peut transformer une bonne explication en souvenir durable pour tous.", "it": "Un'immagine chiara può trasformare una buona spiegazione in qualcosa che tutti ricorderanno." },
+      "This is the point!": { "fr": "C'est le point clé !", "it": "È questo il punto!" },
+      "Copied to clipboard": { "fr": "Copié dans le presse-papiers", "it": "Copiato negli appunti" },
+      "on disk": { "fr": "sur le disque", "it": "su disco" },
+      "in memory": { "fr": "en mémoire", "it": "in memoria" },
+      "Zero": { "fr": "Zéro", "it": "Zero" },
+      "dependencies": { "fr": "dépendances", "it": "dipendenze" },
+      "native Swift": { "fr": "Swift natif", "it": "Swift nativo" },
+      "Small app. Full toolkit.": { "fr": "Petite app. Boîte à outils complète.", "it": "App leggera. Strumenti completi." },
+      "Everything you need to make a point.": { "fr": "Tout ce qu'il faut pour faire passer votre message.", "it": "Tutto ciò che serve per far arrivare il messaggio." },
+      "No modes to configure and no document to save first. Press the shortcut and start explaining.": { "fr": "Aucun mode à configurer, aucun document à enregistrer d'abord. Appuyez sur le raccourci et commencez à expliquer.", "it": "Nessuna modalità da configurare e nessun documento da salvare prima. Premi la scorciatoia e inizia a spiegare." },
+      "A complete annotation kit": { "fr": "Une boîte à outils d'annotation complète", "it": "Un kit di annotazione completo" },
+      "Smooth freehand ink, arrows, boxes, ellipses, editable text, and numbered callouts. Draw over any app on the screen under your pointer, or span every display.": { "fr": "Tracé à main levée fluide, flèches, rectangles, ellipses, texte modifiable et légendes numérotées. Dessinez sur n'importe quelle app sous votre curseur, ou sur tous les écrans.", "it": "Tratto a mano libera fluido, frecce, riquadri, ellissi, testo modificabile e didascalie numerate. Disegna sopra qualsiasi app sotto il puntatore o su tutti gli schermi." },
+      "Pen": { "fr": "Stylo", "it": "Penna" },
+      "Arrow": { "fr": "Flèche", "it": "Freccia" },
+      "Text": { "fr": "Texte", "it": "Testo" },
+      "Steps": { "fr": "Étapes", "it": "Passaggi" },
+      "Whiteboard": { "fr": "Tableau blanc", "it": "Lavagna bianca" },
+      "Blackboard": { "fr": "Tableau noir", "it": "Lavagna nera" },
+      "Native, not wrapped": { "fr": "Natif, sans enveloppe", "it": "Nativo, senza involucri" },
+      "Built with Swift, AppKit, SwiftUI, and Core Graphics. No Electron runtime, background services, or third-party packages.": { "fr": "Construit avec Swift, AppKit, SwiftUI et Core Graphics. Aucun runtime Electron, aucun service en arrière-plan, aucun paquet tiers.", "it": "Realizzato con Swift, AppKit, SwiftUI e Core Graphics. Nessun runtime Electron, nessun servizio in background, nessun pacchetto di terze parti." },
+      "Number the journey": { "fr": "Numérotez votre parcours", "it": "Numera il percorso" },
+      "Drop numbered bubbles as you talk. Drag one into a teardrop callout, undo a step to reuse its number, and keep the explanation moving.": { "fr": "Ajoutez des bulles numérotées en parlant. Glissez-en une vers une légende en goutte, annulez une étape pour réutiliser son numéro, et gardez le fil.", "it": "Aggiungi bolle numerate mentre parli. Trascinane una in una didascalia a goccia, annulla un passaggio per riusare il numero e mantieni il ritmo." },
+      "Export without extra work": { "fr": "Export sans effort", "it": "Esportazione senza fatica" },
+      "Copy a full-resolution PNG to the clipboard, save it to a folder, or both. Exports are supersampled for clean edges, and leaving draw mode is always one key away.": { "fr": "Copiez un PNG pleine résolution dans le presse-papiers, enregistrez-le dans un dossier, ou les deux. Les exports sont suréchantillonnés pour des bords nets, et quitter le mode dessin ne demande qu'une touche.", "it": "Copia un PNG a piena risoluzione negli appunti, salvalo in una cartella o entrambi. Le esportazioni sono sovracampionate per bordi nitidi e uscire dalla modalità disegno richiede un solo tasto." },
+      "Copy PNG": { "fr": "Copier le PNG", "it": "Copia PNG" },
+      "Export": { "fr": "Exporter", "it": "Esporta" },
+      "Done": { "fr": "Terminé", "it": "Fatto" },
+      "Quietly configurable": { "fr": "Discrètement configurable", "it": "Configurabile con discrezione" },
+      "Tune colors, widths, fonts, smoothing, hotkeys, export behavior, and more in native Settings or a comment-preserving TOML file.": { "fr": "Réglez couleurs, épaisseurs, polices, lissage, raccourcis et export dans les Réglages natifs ou dans un fichier TOML qui conserve vos commentaires.", "it": "Regola colori, spessori, font, levigatura, scorciatoie ed esportazione nelle Impostazioni native o in un file TOML che conserva i commenti." },
+      "Ready for your setup": { "fr": "Prêt à l'emploi", "it": "Pronto all'uso" },
+      "Use the display under your pointer or every connected screen. Start at login, keep the menu bar icon, and grant only Screen Recording access.": { "fr": "Utilisez l'écran sous votre curseur ou tous les écrans connectés. Lancement à l'ouverture de session, icône dans la barre des menus, et seule l'autorisation d'enregistrement de l'écran.", "it": "Usa lo schermo sotto il puntatore o tutti gli schermi collegati. Avvio al login, icona nella barra dei menu e un solo permesso: la registrazione dello schermo." },
+      "From thought to shared": { "fr": "De l'idée au partage", "it": "Dall'idea alla condivisione" },
+      "Three moves. No detours.": { "fr": "Trois gestes. Aucun détour.", "it": "Tre gesti. Nessuna deviazione." },
+      "01 — SUMMON": { "fr": "01 — ACTIVER", "it": "01 — ATTIVA" },
+      "Press the shortcut": { "fr": "Appuyez sur le raccourci", "it": "Premi la scorciatoia" },
+      "SpeakerHelper captures the current screen and puts a drawing layer above your work.": { "fr": "SpeakerHelper capture l'écran actuel et superpose une couche de dessin à votre travail.", "it": "SpeakerHelper cattura lo schermo attuale e sovrappone uno strato di disegno al tuo lavoro." },
+      "02 — EXPLAIN": { "fr": "02 — EXPLIQUER", "it": "02 — SPIEGA" },
+      "Mark the moment": { "fr": "Marquez le moment", "it": "Segna il momento" },
+      "Sketch, point with an arrow, add a note, or place numbered steps while everyone watches.": { "fr": "Esquissez, pointez avec une flèche, ajoutez une note ou placez des étapes numérotées sous les yeux de tous.", "it": "Schizza, indica con una freccia, aggiungi una nota o inserisci passaggi numerati sotto gli occhi di tutti." },
+      "03 — SHARE": { "fr": "03 — PARTAGER", "it": "03 — CONDIVIDI" },
+      "Take it with you": { "fr": "Emportez-le avec vous", "it": "Portalo con te" },
+      "Copy the annotated screen as a PNG, save it to disk, and drop straight back into the conversation.": { "fr": "Copiez l'écran annoté en PNG, enregistrez-le sur le disque et revenez directement à la conversation.", "it": "Copia lo schermo annotato come PNG, salvalo su disco e torna subito alla conversazione." },
+      "Keep your hands on the idea": { "fr": "Gardez les mains sur l'idée", "it": "Tieni le mani sull'idea" },
+      "The mouse draws. The keyboard flies.": { "fr": "La souris dessine. Le clavier vole.", "it": "Il mouse disegna. La tastiera vola." },
+      "Start with one shortcut. Pick up the rest as you go.": { "fr": "Commencez par un raccourci. Les autres viendront ensuite.", "it": "Inizia con una scorciatoia. Le altre arriveranno strada facendo." },
+      "Open / close draw mode": { "fr": "Ouvrir / fermer le mode dessin", "it": "Apri / chiudi la modalità disegno" },
+      "Freehand stroke": { "fr": "Tracé libre", "it": "Tratto libero" },
+      "Straight line / arrow": { "fr": "Ligne droite / flèche", "it": "Linea retta / freccia" },
+      "Rectangle": { "fr": "Rectangle", "it": "Rettangolo" },
+      "Ellipse": { "fr": "Ellipse", "it": "Ellisse" },
+      "Numbered steps": { "fr": "Étapes numérotées", "it": "Passaggi numerati" },
+      "Undo / redo": { "fr": "Annuler / rétablir", "it": "Annulla / ripeti" },
+      "Clear the canvas": { "fr": "Effacer le canevas", "it": "Cancella la tela" },
+      "Copy / save PNG": { "fr": "Copier / enregistrer le PNG", "it": "Copia / salva PNG" },
+      "Exit draw mode": { "fr": "Quitter le mode dessin", "it": "Esci dalla modalità disegno" },
+      "Control works too.": { "fr": "Ctrl fonctionne aussi.", "it": "Anche Ctrl funziona." },
+      "Use Ctrl in place of Command for draw-mode shortcuts. Colors, widths, fonts, hotkeys, and export behavior can all be changed in Settings.": { "fr": "Utilisez Ctrl à la place de Commande pour les raccourcis du mode dessin. Couleurs, épaisseurs, polices, raccourcis et export se modifient dans les Réglages.", "it": "Usa Ctrl al posto di Comando per le scorciatoie della modalità disegno. Colori, spessori, font, scorciatoie ed esportazione si modificano nelle Impostazioni." },
+      "Control plus 2": { "fr": "Contrôle plus 2", "it": "Control più 2" },
+      "T for text": { "fr": "T pour texte", "it": "T per testo" },
+      "Command C": { "fr": "Commande C", "it": "Comando C" },
+      "Open source. Easy to build.": { "fr": "Open source. Facile à compiler.", "it": "Open source. Facile da compilare." },
+      "Make your next explanation stick.": { "fr": "Rendez votre prochaine explication mémorable.", "it": "Rendi memorabile la tua prossima spiegazione." },
+      "Build the app from source, install it in Applications, then press": { "fr": "Compilez l'app depuis le code source, installez-la dans Applications, puis appuyez sur", "it": "Compila l'app dal codice sorgente, installala in Applicazioni, poi premi" },
+      "Control + 2": { "fr": "Ctrl + 2", "it": "Ctrl + 2" },
+      "whenever you need to draw.": { "fr": "dès que vous voulez dessiner.", "it": "ogni volta che vuoi disegnare." },
+      "macOS 14 or later on Apple silicon": { "fr": "macOS 14 ou ultérieur sur Apple silicon", "it": "macOS 14 o successivo su Apple silicon" },
+      "Xcode or Command Line Tools with Swift 6": { "fr": "Xcode ou Command Line Tools avec Swift 6", "it": "Xcode o Command Line Tools con Swift 6" },
+      "Screen & System Audio Recording permission on first launch": { "fr": "Autorisation d'enregistrement de l'écran et de l'audio système au premier lancement", "it": "Permesso di registrazione di schermo e audio di sistema al primo avvio" },
+      "Build and install": { "fr": "Compiler et installer", "it": "Compila e installa" },
+      "Copy": { "fr": "Copier", "it": "Copia" },
+      "Copied": { "fr": "Copié", "it": "Copiato" },
+      "Copy build commands": { "fr": "Copier les commandes de compilation", "it": "Copia i comandi di compilazione" },
+      "The build is ad-hoc signed for local use. Rebuilding can make macOS ask for Screen Recording permission again.": { "fr": "La compilation est signée ad hoc pour un usage local. Recompiler peut à nouveau faire demander à macOS l'autorisation d'enregistrement de l'écran.", "it": "La build è firmata ad hoc per uso locale. Ricompilare può far chiedere di nuovo a macOS il permesso di registrazione dello schermo." },
+      "Your next idea deserves more than words.": { "fr": "Votre prochaine idée mérite plus que des mots.", "it": "La tua prossima idea merita più di qualche parola." },
+      "Draw it. Number it. Share it. Then get back to work.": { "fr": "Dessinez-la. Numérotez-la. Partagez-la. Puis reprenez le travail.", "it": "Disegnala. Numerala. Condividila. Poi torna al lavoro." },
+      "Get SpeakerHelper on GitHub": { "fr": "Obtenir SpeakerHelper sur GitHub", "it": "Scarica SpeakerHelper su GitHub" },
+      "SpeakerHelper · MIT licensed": { "fr": "SpeakerHelper · Licence MIT", "it": "SpeakerHelper · Licenza MIT" },
+      "Documentation": { "fr": "Documentation", "it": "Documentazione" },
+      "Feedback": { "fr": "Retours", "it": "Feedback" },
+      "Back to top ↑": { "fr": "Haut de page ↑", "it": "Torna su ↑" },
+      "Available drawing tools": { "fr": "Outils de dessin disponibles", "it": "Strumenti di disegno disponibili" },
+      "Illustration of SpeakerHelper annotating a presentation": { "fr": "Illustration de SpeakerHelper annotant une présentation", "it": "Illustrazione di SpeakerHelper che annota una presentazione" },
+      "Product details": { "fr": "Détails du produit", "it": "Dettagli del prodotto" },
+      "Product facts": { "fr": "Chiffres clés", "it": "Dati chiave" },
+      "Drag": { "fr": "Glisser", "it": "Trascina" },
+      "Tab Drag": { "fr": "Tab + glisser", "it": "Tab + trascina" },
+      "⇧ / ⌃⇧ Drag": { "fr": "⇧ / ⌃⇧ Glisser", "it": "⇧ / ⌃⇧ Trascina" },
+      "⌃ Drag": { "fr": "⌃ Glisser", "it": "⌃ Trascina" },
+      "esc": { "fr": "échap", "it": "esc" }
+    };
+
+    const TITLES = {
+      en: "SpeakerHelper — Draw on the moment",
+      fr: "SpeakerHelper — Dessinez l'instant",
+      it: "SpeakerHelper — Disegna il momento"
+    };
+    const SUPPORTED_LANGUAGES = ["en", "fr", "it"];
+    const originalText = new WeakMap();
+    const originalLabels = new WeakMap();
+    let currentLanguage = "en";
+
+    function chooseLanguage() {
+      try {
+        const saved = localStorage.getItem("speakerhelper-lang");
+        if (SUPPORTED_LANGUAGES.includes(saved)) return saved;
+      } catch {
+        // Storage can be blocked; fall back to the browser setting.
+      }
+      for (const tag of navigator.languages || [navigator.language || "en"]) {
+        const base = String(tag).toLowerCase().split("-")[0];
+        if (SUPPORTED_LANGUAGES.includes(base)) return base;
+      }
+      return "en";
+    }
+
+    function translate(text, lang) {
+      if (lang === "en" || !Object.prototype.hasOwnProperty.call(TRANSLATIONS, text)) return text;
+      return TRANSLATIONS[text][lang] || text;
+    }
+
+    function translateTextNodes(lang) {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const node of nodes) {
+        if (node.parentElement && node.parentElement.closest("pre, script, style")) continue;
+        if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+        const original = originalText.get(node);
+        const core = original.trim();
+        node.nodeValue = core ? original.replace(core, translate(core, lang)) : original;
+      }
+    }
+
+    function translateLabels(lang) {
+      document.querySelectorAll("[aria-label]").forEach((element) => {
+        if (!originalLabels.has(element)) originalLabels.set(element, element.getAttribute("aria-label"));
+        element.setAttribute("aria-label", translate(originalLabels.get(element), lang));
+      });
+    }
+
+    function applyLanguage(lang) {
+      currentLanguage = lang;
+      document.documentElement.lang = lang;
+      document.title = TITLES[lang];
+      translateTextNodes(lang);
+      translateLabels(lang);
+      document.querySelectorAll("[data-lang-choice]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.langChoice === lang));
+      });
+    }
+
     document.getElementById("year").textContent = new Date().getFullYear();
+    document.querySelectorAll("[data-lang-choice]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const lang = button.dataset.langChoice;
+        try {
+          localStorage.setItem("speakerhelper-lang", lang);
+        } catch {
+          // Without storage, the choice lasts until the page reloads.
+        }
+        applyLanguage(lang);
+      });
+    });
+    applyLanguage(chooseLanguage());
 
     document.querySelectorAll("[data-copy]").forEach((button) => {
       button.addEventListener("click", async () => {
@@ -642,8 +835,8 @@
           document.execCommand("copy");
           area.remove();
         }
-        button.textContent = "Copied";
-        setTimeout(() => { button.textContent = "Copy"; }, 1800);
+        button.textContent = translate("Copied", currentLanguage);
+        setTimeout(() => { button.textContent = translate("Copy", currentLanguage); }, 1800);
       });
     });
   </script>
